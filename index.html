@@ -23,27 +23,10 @@
         },
       }
     </script>
-    <!-- ADD BABEL TO TRANSPILE JSX/TSX IN THE BROWSER -->
-    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
-    <script type="importmap">
-{
-  "imports": {
-    "react-dom/": "https://aistudiocdn.com/react-dom@^19.2.0/",
-    "@google/genai": "https://aistudiocdn.com/@google/genai@^1.27.0",
-    "react/": "https://aistudiocdn.com/react@^19.2.0/",
-    "react": "https://aistudiocdn.com/react@^19.2.0",
-    "cors": "https://aistudiocdn.com/cors@^2.8.5",
-    "express": "https://aistudiocdn.com/express@^5.1.0",
-    "dotenv/": "https://aistudiocdn.com/dotenv@^17.2.3/"
-  }
-}
-</script>
-  <link rel="stylesheet" href="/index.css">
-</head>
+  </head>
   <body class="bg-base-100 text-content-100">
     <div id="root"></div>
-    <!-- UPDATE SCRIPT TYPE TO BE PROCESSED BY BABEL -->
-    <script type="text/babel" data-type="module" src="/index.tsx"></script>
-  <script type="module" src="/index.tsx"></script>
-</body>
+    <!-- Point only to main.tsx -->
+    <script type="module" src="/main.tsx"></script>
+  </body>
 </html>

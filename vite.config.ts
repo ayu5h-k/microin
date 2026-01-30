@@ -10,6 +10,18 @@ export default defineConfig(({ mode }) => {
         host: '0.0.0.0',
       },
       plugins: [react()],
+      // ADD THIS SECTION:
+      optimizeDeps: {
+        esbuildOptions: {
+          target: 'esnext',
+          supported: { 
+            'import-attributes': true 
+          },
+        },
+      },
+      build: {
+        target: 'esnext',
+      },
       define: {
         'process.env.API_KEY': JSON.stringify(env.GEMINI_API_KEY),
         'process.env.GEMINI_API_KEY': JSON.stringify(env.GEMINI_API_KEY)

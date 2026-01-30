@@ -1,370 +1,290 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import * as React from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import Header from './components/Header';
 import TaskCard from './components/TaskCard';
 import NftCard from './components/NftCard';
-import { View, StudentView, CompanyView } from './types';
-import type { Task, User, SkillNFT } from './types';
+import { LoginForm } from './components/LoginForm';
+import ProfileEditor from './components/profileEditor';
+import { StudentView, CompanyView } from './types';
+import type { Task, User } from './types';
 import * as api from './services/apiService';
-import { BriefcaseIcon, PlusCircleIcon, SparklesIcon, UserIcon } from './components/icons';
+import { PlusCircleIcon, SparklesIcon, BriefcaseIcon } from './components/icons';
+import { useAccount } from 'wagmi';
 
-// --- MOCK USER WALLET ADDRESSES ---
-const MOCK_STUDENT_WALLET = '0x1234...AbCd';
-const MOCK_COMPANY_WALLET = '0x5678...EfGh';
+// --- Sub-Components ---
 
-// --- Sub-Components defined outside App to prevent re-renders ---
-
-const MarketplaceView: React.FC<{ user: User; tasks: Task[]; onApply: (taskId: string) => void;}> = ({ user, tasks, onApply }) => {
+const MarketplaceView: React.FC<{ 
+  user: User | null; 
+  tasks: Task[]; 
+  onApply: (id: string) => void;
+  onSubmitWork: (id: string, link: string) => void; 
+}> = ({ user, tasks, onApply, onSubmitWork }) => {
     const [recommendedTasks, setRecommendedTasks] = useState<Task[]>([]);
     const [isLoading, setIsLoading] = useState(false);
 
     const fetchRecommendations = useCallback(async () => {
-        if (user && user.skills.length > 0) {
+        if (user?.role === 'student' && user.skills.length > 0) {
             setIsLoading(true);
             try {
                 const recommended = await api.getTaskRecommendations(user.skills);
-                // Filter out any recommended tasks that might already exist in the main list
-                const newRecommended = recommended.filter(rec => !tasks.some(t => t.id === rec.id));
-                setRecommendedTasks(newRecommended);
-            } catch (error) {
-                console.error("Failed to fetch recommendations:", error);
-            } finally {
-                setIsLoading(false);
-            }
+                setRecommendedTasks(recommended.filter(rec => !tasks.some(t => t.id === rec.id)));
+            } catch (e) { console.error(e); } 
+            finally { setIsLoading(false); }
         }
     }, [user, tasks]);
 
-    useEffect(() => {
-        fetchRecommendations();
-    }, [fetchRecommendations]);
-
-    const openTasks = tasks.filter(t => t.status === 'Open');
+    useEffect(() => { fetchRecommendations(); }, [fetchRecommendations]);
 
     return (
-        <>
-            <div className="mb-12">
-                <div className="flex items-center mb-4">
-                    <SparklesIcon className="h-6 w-6 text-brand-secondary mr-3" />
-                    <h2 className="text-2xl font-bold text-content-100">Recommended For You</h2>
-                </div>
-                {isLoading ? (
-                    <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-                        {[...Array(3)].map((_, i) => <div key={i} className="bg-base-200 h-80 rounded-lg animate-pulse"></div>)}
+        <div className="space-y-12">
+            {user?.role === 'student' && user.skills.length > 0 && (
+                <section>
+                    <div className="flex items-center mb-6">
+                        <SparklesIcon className="h-6 w-6 text-brand-secondary mr-3" />
+                        <h2 className="text-2xl font-black">Matched For Your Skills</h2>
                     </div>
-                ) : recommendedTasks.length > 0 ? (
-                    <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-                        {recommendedTasks.map(task => <TaskCard key={task.id} task={task} user={user} onApply={onApply} isRecommended />)}
-                    </div>
-                ) : (
-                    <p className="text-content-200 text-center py-8 bg-base-200 rounded-lg">No AI recommendations available. Make sure your skills are updated in your profile!</p>
-                )}
-            </div>
-
-            <div>
-                <div className="flex items-center mb-4">
-                    <BriefcaseIcon className="h-6 w-6 text-brand-primary mr-3" />
-                    <h2 className="text-2xl font-bold text-content-100">All Tasks</h2>
-                </div>
-                {openTasks.length > 0 ? (
-                    <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-                        {openTasks.map(task => <TaskCard key={task.id} task={task} user={user} onApply={onApply} />)}
-                    </div>
-                ) : (
-                   <p className="text-content-200 text-center py-8 bg-base-200 rounded-lg">No open tasks available at the moment. Check back soon!</p>
-                )}
-            </div>
-        </>
-    );
-};
-
-const PortfolioView: React.FC<{ user: User }> = ({ user }) => (
-    <>
-        <div className="flex items-center mb-6 border-b border-base-300 pb-4">
-            <UserIcon className="h-8 w-8 text-brand-primary mr-4" />
-            <div>
-                <h2 className="text-3xl font-bold text-content-100">{user.name}</h2>
-                <p className="text-content-200">{user.walletAddress}</p>
-            </div>
-        </div>
-        <div className="mb-8">
-            <h3 className="text-xl font-semibold mb-3 text-content-100">My Skills</h3>
-            <div className="flex flex-wrap gap-2">
-                {user.skills.map(skill => <span key={skill} className="px-3 py-1 bg-base-300 text-content-100 text-sm font-medium rounded-full">{skill}</span>)}
-            </div>
-        </div>
-        <div>
-            <h3 className="text-xl font-semibold mb-4 text-content-100">My SkillNFTs</h3>
-             {user.portfolio.length > 0 ? (
-                <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-                    {user.portfolio.map(nft => <NftCard key={nft.id} nft={nft} />)}
-                </div>
-            ) : (
-                <p className="text-content-200 text-center py-8 bg-base-200 rounded-lg">Your portfolio is empty. Complete tasks to earn SkillNFTs!</p>
+                    {isLoading ? <div className="h-40 bg-base-200 animate-pulse rounded-3xl" /> : 
+                    <div className="grid md:grid-cols-3 gap-8">
+                        {recommendedTasks.map(t => (
+                            <TaskCard key={t.id} task={t} user={user} onApply={onApply} isRecommended />
+                        ))}
+                    </div>}
+                </section>
             )}
-        </div>
-    </>
-);
 
-const StudentDashboard: React.FC<{ user: User; tasks: Task[]; onApply: (taskId: string) => void;}> = ({ user, tasks, onApply }) => {
-    const [studentView, setStudentView] = useState<StudentView>(StudentView.Marketplace);
-    return (
-        <div>
-            <div className="mb-6 border-b border-base-300">
-                <nav className="flex space-x-4">
-                    <button onClick={() => setStudentView(StudentView.Marketplace)} className={`py-3 px-1 font-medium ${studentView === StudentView.Marketplace ? 'text-brand-primary border-b-2 border-brand-primary' : 'text-content-200 hover:text-content-100'}`}>Task Marketplace</button>
-                    <button onClick={() => setStudentView(StudentView.Portfolio)} className={`py-3 px-1 font-medium ${studentView === StudentView.Portfolio ? 'text-brand-primary border-b-2 border-brand-primary' : 'text-content-200 hover:text-content-100'}`}>My Portfolio</button>
-                </nav>
-            </div>
-            {studentView === StudentView.Marketplace && <MarketplaceView user={user} tasks={tasks} onApply={onApply}/>}
-            {studentView === StudentView.Portfolio && <PortfolioView user={user} />}
+            <section>
+                <div className="flex items-center mb-6">
+                    <BriefcaseIcon className="h-6 w-6 text-brand-primary mr-3" />
+                    <h2 className="text-2xl font-black">{user ? "Active Marketplace" : "Public Internship Listings"}</h2>
+                </div>
+                <div className="grid md:grid-cols-3 gap-8">
+                    {tasks.filter(t => t.status !== 'Completed').map(t => (
+                        <TaskCard 
+                            key={t.id} 
+                            task={t} 
+                            user={user} 
+                            onApply={onApply} 
+                            onSubmitWork={onSubmitWork}
+                        />
+                    ))}
+                </div>
+            </section>
         </div>
     );
 };
 
-const CompanyDashboard: React.FC<{ user: User, tasks: Task[], onPostTask: (task: Omit<Task, 'id' | 'status'>) => void, onApprove: (taskId: string) => void }> = ({ user, tasks, onPostTask, onApprove }) => {
-    const [companyView, setCompanyView] = useState<CompanyView>(CompanyView.Dashboard);
-
-    if (companyView === CompanyView.PostTask) {
-        return <TaskForm companyName={user.name} onBack={() => setCompanyView(CompanyView.Dashboard)} onPostTask={onPostTask} />
-    }
-
-    const companyTasks = tasks.filter(task => task.company === user.name);
-    const openTasks = companyTasks.filter(task => task.status === 'Open');
-    const inProgressTasks = companyTasks.filter(task => task.status === 'In Progress');
-    const completedTasks = companyTasks.filter(task => task.status === 'Completed');
+const AdminDashboard: React.FC<{ tasks: Task[] }> = ({ tasks }) => {
+    const [users, setUsers] = useState<User[]>([]);
+    useEffect(() => { api.fetchAllUsers().then(setUsers); }, []);
 
     return (
-        <div>
-            <div className="flex justify-between items-center mb-6">
-                <h2 className="text-3xl font-bold">{user.name}'s Dashboard</h2>
-                <button onClick={() => setCompanyView(CompanyView.PostTask)} className="flex items-center bg-brand-primary hover:bg-brand-secondary text-white font-bold py-2 px-4 rounded-lg transition-transform duration-200 hover:scale-105">
-                    <PlusCircleIcon className="h-5 w-5 mr-2" />
-                    Post New Task
-                </button>
+        <div className="space-y-8">
+            <h2 className="text-4xl font-black">System Administration</h2>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
+                <div className="bg-base-200 p-6 rounded-3xl border border-base-300">
+                    <p className="text-xs font-bold text-content-200 uppercase">Users</p>
+                    <p className="text-3xl font-black">{users.length}</p>
+                </div>
+                <div className="bg-base-200 p-6 rounded-3xl border border-base-300">
+                    <p className="text-xs font-bold text-content-200 uppercase">Total Tasks</p>
+                    <p className="text-3xl font-black">{tasks.length}</p>
+                </div>
             </div>
-            <div className="grid md:grid-cols-3 gap-6">
-                <div className="bg-base-200 p-6 rounded-lg">
-                    <h3 className="text-xl font-semibold mb-4 border-b border-base-300 pb-2">In Progress ({inProgressTasks.length})</h3>
-                    <div className="space-y-4">
-                        {inProgressTasks.length > 0 ? inProgressTasks.map(task => (
-                            <div key={task.id} className="flex justify-between items-center p-3 bg-base-300 rounded-md">
-                               <div>
-                                   <p className="font-semibold">{task.title}</p>
-                                   <p className="text-sm text-content-200">Assignee: {task.assignee ? `${task.assignee.substring(0, 6)}...` : 'N/A'}</p>
-                               </div>
-                                <button onClick={() => onApprove(task.id)} className="bg-green-500 hover:bg-green-600 text-white text-xs font-bold py-1 px-3 rounded-full">Approve</button>
-                            </div>
-                        )) : <p className="text-sm text-content-200">No tasks in progress.</p>}
-                    </div>
-                </div>
-                <div className="bg-base-200 p-6 rounded-lg">
-                    <h3 className="text-xl font-semibold mb-4 border-b border-base-300 pb-2">Open ({openTasks.length})</h3>
-                    <div className="space-y-4">
-                        {openTasks.length > 0 ? openTasks.map(task => (
-                            <div key={task.id} className="flex justify-between items-center p-3 bg-base-300 rounded-md">
-                               <p className="font-semibold">{task.title}</p>
-                               <span className="text-xs font-bold text-blue-300">Open</span>
-                            </div>
-                        )) : <p className="text-sm text-content-200">No open tasks.</p>}
-                    </div>
-                </div>
-                 <div className="bg-base-200 p-6 rounded-lg">
-                    <h3 className="text-xl font-semibold mb-4 border-b border-base-300 pb-2">Completed ({completedTasks.length})</h3>
-                    <div className="space-y-4">
-                        {completedTasks.length > 0 ? completedTasks.map(task => (
-                             <div key={task.id} className="flex justify-between items-center p-3 bg-base-300 rounded-md opacity-70">
-                               <p className="font-semibold">{task.title}</p>
-                               <span className="text-xs font-bold text-gray-400">Completed</span>
-                            </div>
-                        )) : <p className="text-sm text-content-200">No completed tasks.</p>}
-                    </div>
+            <div className="bg-base-200 rounded-3xl p-8 border border-base-300">
+                <h3 className="font-bold mb-4 uppercase text-sm tracking-widest">Global User Registry</h3>
+                <div className="divide-y divide-base-100">
+                    {users.map(u => (
+                        <div key={u.id} className="py-3 flex justify-between text-sm">
+                            <span className="font-bold">{u.name}</span>
+                            <span className="text-brand-primary uppercase text-[10px] font-black">{u.role}</span>
+                        </div>
+                    ))}
                 </div>
             </div>
         </div>
     );
-}
-
-const TaskForm: React.FC<{ companyName: string, onBack: () => void, onPostTask: (task: Omit<Task, 'id' | 'status'>) => void }> = ({ companyName, onBack, onPostTask }) => {
-    const [title, setTitle] = useState('');
-    const [description, setDescription] = useState('');
-    const [skills, setSkills] = useState('');
-    const [reward, setReward] = useState(100);
-    const [rewardToken, setRewardToken] = useState('USDC');
-
-    const handleSubmit = (e: React.FormEvent) => {
-        e.preventDefault();
-        onPostTask({
-            title,
-            description,
-            skills: skills.split(',').map(s => s.trim()).filter(s => s),
-            reward,
-            rewardToken,
-            company: companyName,
-        });
-        onBack(); // Go back to dashboard after posting
-    };
-
-    return (
-        <div>
-            <h2 className="text-3xl font-bold mb-6">Post a New Micro-Internship Task</h2>
-            <form onSubmit={handleSubmit} className="space-y-6 bg-base-200 p-8 rounded-lg">
-                <div>
-                    <label htmlFor="title" className="block text-sm font-medium text-content-200 mb-1">Task Title</label>
-                    <input type="text" id="title" value={title} onChange={e => setTitle(e.target.value)} required className="w-full bg-base-300 border border-base-300 rounded-md p-2 text-content-100 focus:ring-brand-primary focus:border-brand-primary"/>
-                </div>
-                <div>
-                    <label htmlFor="description" className="block text-sm font-medium text-content-200 mb-1">Description</label>
-                    <textarea id="description" rows={4} value={description} onChange={e => setDescription(e.target.value)} required className="w-full bg-base-300 border border-base-300 rounded-md p-2 text-content-100 focus:ring-brand-primary focus:border-brand-primary"></textarea>
-                </div>
-                 <div>
-                    <label htmlFor="skills" className="block text-sm font-medium text-content-200 mb-1">Required Skills (comma separated)</label>
-                    <input type="text" id="skills" value={skills} onChange={e => setSkills(e.target.value)} required className="w-full bg-base-300 border border-base-300 rounded-md p-2 text-content-100 focus:ring-brand-primary focus:border-brand-primary"/>
-                </div>
-                <div className="flex gap-4">
-                    <div className="flex-1">
-                        <label htmlFor="reward" className="block text-sm font-medium text-content-200 mb-1">Reward Amount</label>
-                        <input type="number" id="reward" value={reward} onChange={e => setReward(Number(e.target.value))} required className="w-full bg-base-300 border border-base-300 rounded-md p-2 text-content-100 focus:ring-brand-primary focus:border-brand-primary"/>
-                    </div>
-                    <div className="flex-1">
-                        <label htmlFor="token" className="block text-sm font-medium text-content-200 mb-1">Reward Token</label>
-                        <input type="text" id="token" value={rewardToken} onChange={e => setRewardToken(e.target.value)} required className="w-full bg-base-300 border border-base-300 rounded-md p-2 text-content-100 focus:ring-brand-primary focus:border-brand-primary"/>
-                    </div>
-                </div>
-                <div className="flex justify-end gap-4 pt-4">
-                    <button type="button" onClick={onBack} className="bg-base-300 hover:bg-opacity-80 text-white font-bold py-2 px-4 rounded-lg">Cancel</button>
-                    <button type="submit" className="bg-brand-primary hover:bg-brand-secondary text-white font-bold py-2 px-6 rounded-lg">Create Task</button>
-                </div>
-            </form>
-        </div>
-    );
-}
+};
 
 // --- MAIN APP COMPONENT ---
 
 const App: React.FC = () => {
-  const [user, setUser] = useState<User | null>(null);
-  const [currentView, setCurrentView] = useState<View>(View.Student);
-  const [allTasks, setAllTasks] = useState<Task[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
+    const [user, setUser] = useState<User | null>(null);
+    const [isGuest, setIsGuest] = useState(false);
+    const [allTasks, setAllTasks] = useState<Task[]>([]);
+    const [isLoading, setIsLoading] = useState(true);
+    const [activeView, setActiveView] = useState<number>(0);
+    const [editingTask, setEditingTask] = useState<Task | null>(null);
 
-  const fetchAllTasks = useCallback(async () => {
-    try {
-        const tasks = await api.fetchTasks();
-        setAllTasks(tasks);
-    } catch (error) {
-        console.error("Failed to fetch tasks:", error);
-    } finally {
-        setIsLoading(false);
-    }
-  }, []);
+    const { address, isConnected } = useAccount();
 
-  useEffect(() => {
-    fetchAllTasks();
-  }, [fetchAllTasks]);
-  
+    const loadData = useCallback(async () => {
+        try {
+            const tasks = await api.fetchTasks();
+            setAllTasks(tasks);
+        } finally { setIsLoading(false); }
+    }, []);
 
-  const handleConnectWallet = async () => {
-    const walletAddress = currentView === View.Student ? MOCK_STUDENT_WALLET : MOCK_COMPANY_WALLET;
-    try {
-        const userData = await api.fetchUser(walletAddress);
-        setUser(userData);
-    } catch (error) {
-        console.error("Failed to fetch user data:", error);
-        alert("Could not connect wallet. Is the backend server running?");
-    }
-  };
+    useEffect(() => { loadData(); }, [loadData]);
 
-  const handlePostTask = async (newTaskData: Omit<Task, 'id' | 'status'>) => {
-    try {
-        await api.postTask(newTaskData);
-        await fetchAllTasks(); // Refresh tasks list
-    } catch (error) {
-        console.error("Failed to post task:", error);
-    }
-  };
-
-  const handleApplyTask = async (taskId: string) => {
-    if (!user || user.isCompany) return;
-    try {
-        await api.applyToTask(taskId, user.walletAddress);
-        await fetchAllTasks(); // Refresh tasks list
-        alert('You have applied for the task!');
-    } catch (error) {
-        console.error("Failed to apply for task:", error);
-    }
-  };
-
-  const handleApproveTask = async (taskId: string) => {
-    try {
-        const result = await api.approveTask(taskId);
-        
-        // Refresh all tasks to show the new 'Completed' status
-        await fetchAllTasks();
-
-        // If the current user is the one whose portfolio was updated, refresh their data
-        if (user && user.walletAddress === result.updatedUser.walletAddress) {
-            setUser(result.updatedUser);
+    // Wallet Linking
+    useEffect(() => {
+        if (isConnected && address && user && !user.walletAddress) {
+            api.linkWallet(user.id, address).then(updated => setUser(updated));
         }
-        
-        alert(`Task approved and SkillNFT minted!`);
-    } catch (error) {
-        console.error("Failed to approve task:", error);
-    }
-  };
+    }, [isConnected, address, user]);
 
-  useEffect(() => {
-    // When switching main views, disconnect wallet
-    setUser(null);
-  }, [currentView]);
+    // Handlers
+    const handleLogin = async (e: string, p: string) => setUser(await api.login(e, p));
+    const handleSignup = async (data: any) => setUser(await api.signup(data));
+    const handleLogout = () => { setUser(null); setIsGuest(false); };
 
-  const renderContent = () => {
-    if (isLoading) {
-      return (
-        <div className="text-center py-20">
-          <h2 className="text-2xl font-bold">Loading tasks...</h2>
+    const handleApply = async (taskId: string) => {
+        if (!user) return;
+        await api.applyToTask(taskId, user.id);
+        await loadData();
+        alert("Applied! Wait for the employer to accept your profile.");
+    };
+
+    const handleAcceptStudent = async (taskId: string) => {
+        await api.acceptStudent(taskId);
+        await loadData();
+        alert("Student accepted! Task is now In Progress.");
+    };
+
+    const handleSubmitWork = async (taskId: string, link: string) => {
+        if (!user) return;
+        await api.submitWork(taskId, { studentId: user.id, studentName: user.name, content: link });
+        await loadData();
+        alert("Work submitted! Waiting for employer verification.");
+    };
+
+    const handleApproveWork = async (taskId: string) => {
+        const res = await api.approveTask(taskId);
+        await loadData();
+        if (user?.id === res.updatedUser.id) setUser(res.updatedUser);
+        alert("Verification complete. SkillNFT issued!");
+    };
+
+    const handleDeleteTask = async (id: string) => {
+        if (window.confirm("Delete this internship?")) {
+            await api.deleteTask(id);
+            await loadData();
+        }
+    };
+
+    const handleSaveTask = async (data: any) => {
+        if (editingTask) {
+            await api.updateTask(editingTask.id, data);
+        } else {
+            await api.postTask({ ...data, employerId: user?.id, company: user?.name, submissions: [], status: 'Open' });
+        }
+        setEditingTask(null);
+        setActiveView(CompanyView.Dashboard);
+        await loadData();
+    };
+
+    const renderContent = () => {
+        if (isLoading) return <div className="text-center py-20 animate-pulse text-2xl font-black">SYNCING WITH PROTOCOL...</div>;
+        if (isGuest && !user) return <MarketplaceView user={null} tasks={allTasks} onApply={() => {}} onSubmitWork={() => {}} />;
+        if (!user) return <LoginForm onLogin={handleLogin} onSignup={handleSignup} onGuest={() => setIsGuest(true)} />;
+
+        // 1. ADMIN
+        if (user.role === 'admin') return <AdminDashboard tasks={allTasks} />;
+
+        // 2. EMPLOYER
+        if (user.role === 'employer') {
+            if (activeView === 1 || editingTask) return (
+                <div className="max-w-2xl mx-auto bg-base-200 p-10 rounded-[3rem] border border-base-300">
+                    <h2 className="text-3xl font-black mb-8 uppercase tracking-tighter">{editingTask ? 'Edit Internship' : 'Launch Internship'}</h2>
+                    <form onSubmit={(e: any) => {
+                        e.preventDefault();
+                        handleSaveTask({
+                            title: e.target.title.value,
+                            description: e.target.desc.value,
+                            skills: e.target.skills.value.split(','),
+                            reward: Number(e.target.reward.value),
+                            rewardToken: 'USDC'
+                        });
+                    }} className="space-y-4">
+                        <input name="title" defaultValue={editingTask?.title} placeholder="Internship Title" className="w-full bg-base-300 p-4 rounded-2xl outline-none" required />
+                        <textarea name="desc" defaultValue={editingTask?.description} placeholder="Detailed Description" className="w-full bg-base-300 p-4 rounded-2xl outline-none" rows={4} required />
+                        <input name="skills" defaultValue={editingTask?.skills.join(',')} placeholder="Skills Required (comma separated)" className="w-full bg-base-300 p-4 rounded-2xl outline-none" required />
+                        <input name="reward" defaultValue={editingTask?.reward} type="number" placeholder="Bounty Amount (USDC)" className="w-full bg-base-300 p-4 rounded-2xl outline-none" required />
+                        <div className="flex justify-end gap-4 pt-6">
+                            <button type="button" onClick={() => {setEditingTask(null); setActiveView(0);}}>Cancel</button>
+                            <button type="submit" className="bg-brand-primary px-10 py-3 rounded-2xl font-black text-white uppercase shadow-lg shadow-brand-primary/20">Confirm Listing</button>
+                        </div>
+                    </form>
+                </div>
+            );
+
+            return (
+                <div className="space-y-10">
+                    <div className="flex justify-between items-center">
+                        <h2 className="text-4xl font-black">Management</h2>
+                        <button onClick={() => setActiveView(1)} className="bg-brand-primary px-8 py-3 rounded-2xl font-black flex items-center shadow-lg shadow-brand-primary/20 hover:scale-105 transition-all">
+                            <PlusCircleIcon className="h-5 w-5 mr-2" /> New Internship
+                        </button>
+                    </div>
+                    <div className="grid md:grid-cols-3 gap-8">
+                        {['Applied', 'In Progress', 'Submitted', 'Open', 'Completed'].map(status => (
+                            <div key={status} className="bg-base-200 p-6 rounded-[2.5rem] border border-base-300 shadow-xl">
+                                <h3 className="text-[10px] font-black uppercase tracking-[0.2em] text-content-200 mb-6 border-b border-base-100 pb-4">{status}</h3>
+                                <div className="space-y-4">
+                                    {allTasks.filter(t => t.status === status && t.employerId === user.id).map(t => (
+                                        <div key={t.id} className="bg-base-300 p-5 rounded-3xl border border-base-100 group relative transition-all hover:border-brand-primary/30">
+                                            <p className="font-bold text-sm">{t.title}</p>
+                                            <div className="absolute top-4 right-4 flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                                                <button onClick={() => setEditingTask(t)} className="p-1 hover:text-brand-primary text-xs">✎</button>
+                                                <button onClick={() => handleDeleteTask(t.id)} className="p-1 hover:text-red-500 text-xs">✕</button>
+                                            </div>
+                                            {status === 'Applied' && <button onClick={() => handleAcceptStudent(t.id)} className="w-full bg-brand-primary mt-4 py-2 rounded-xl text-[10px] font-black uppercase shadow-md">Accept Applicant</button>}
+                                            {status === 'Submitted' && <button onClick={() => handleApproveWork(t.id)} className="w-full bg-green-600 mt-4 py-2 rounded-xl text-[10px] font-black uppercase shadow-md">Verify & Pay</button>}
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            );
+        }
+
+        // 3. STUDENT
+        return (
+            <div>
+                <nav className="flex space-x-8 border-b border-base-300 mb-10">
+                    {['Marketplace', 'My Portfolio', 'Profile Settings'].map((v, i) => (
+                        <button key={v} onClick={() => setActiveView(i)} className={`pb-4 px-2 text-lg font-black transition-all ${activeView === i ? 'text-brand-primary border-b-4 border-brand-primary' : 'text-content-200'}`}>
+                            {v}
+                        </button>
+                    ))}
+                </nav>
+                {activeView === 0 && <MarketplaceView user={user} tasks={allTasks} onApply={handleApply} onSubmitWork={handleSubmitWork} />}
+                {activeView === 1 && (
+                    <div className="max-w-5xl mx-auto">
+                        <h2 className="text-3xl font-black mb-8">Verified Credentials</h2>
+                        <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
+                            {user.portfolio.map(nft => <NftCard key={nft.id} nft={nft} />)}
+                        </div>
+                    </div>
+                )}
+                {activeView === 2 && <ProfileEditor user={user} onUpdate={(d) => api.updateUser(user.id, d).then(setUser)} />}
+            </div>
+        );
+    };
+
+    return (
+        <div className="min-h-screen bg-base-100 text-content-100">
+            <Header user={user} isGuest={isGuest} onLogout={handleLogout} />
+            <main className="container mx-auto px-6 py-10">
+                {renderContent()}
+            </main>
+            <footer className="border-t border-base-300 py-10 mt-20 text-center text-[10px] font-black text-content-200 uppercase tracking-[0.4em]">
+                MICROIN PROTOCOL &copy; {new Date().getFullYear()} — Immutable Proof of Skill
+            </footer>
         </div>
-      );
-    }
-
-    if (!user) {
-      return (
-        <div className="text-center py-20">
-          <h2 className="text-4xl font-bold mb-4">Welcome to MICROIN</h2>
-          <p className="text-lg text-content-200 mb-8 max-w-2xl mx-auto">
-            The decentralized marketplace for micro-internships. Connect your wallet to get started as a {currentView === View.Student ? 'Student' : 'Company'}.
-          </p>
-          <button
-            onClick={handleConnectWallet}
-            className="bg-brand-primary hover:bg-brand-secondary text-white font-bold py-3 px-8 rounded-full text-lg transition-transform duration-200 hover:scale-105"
-          >
-            Connect Wallet
-          </button>
-        </div>
-      );
-    }
-    
-    return currentView === View.Student 
-        ? <StudentDashboard user={user} tasks={allTasks} onApply={handleApplyTask} /> 
-        : <CompanyDashboard user={user} tasks={allTasks} onPostTask={handlePostTask} onApprove={handleApproveTask} />
-  };
-
-  return (
-    <div className="min-h-screen bg-base-100 font-sans">
-      <Header 
-        user={user} 
-        onConnectWallet={handleConnectWallet}
-        currentView={currentView}
-        setCurrentView={setCurrentView}
-      />
-      <main className="container mx-auto px-4 sm:px-6 lg:px-8 py-10">
-        {renderContent()}
-      </main>
-      <footer className="border-t border-base-300 mt-12 py-6">
-        <div className="container mx-auto px-4 sm:px-6 lg:px-8 text-center text-content-200 text-sm">
-            <p>&copy; {new Date().getFullYear()} MICROIN. All rights reserved.</p>
-        </div>
-      </footer>
-    </div>
-  );
+    );
 };
 
 export default App;

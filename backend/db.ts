@@ -1,29 +1,113 @@
-import type { Task, User } from './types';
+import { User, Task } from './types';
 
 export const users: User[] = [
-    {
-        walletAddress: '0x1234...AbCd',
-        isCompany: false,
-        name: 'Alex Johnson',
-        skills: ['React', 'TypeScript', 'Node.js', 'Solidity'],
-        portfolio: [
-            { id: 'nft1', taskId: 't1', taskTitle: 'Build a DApp Landing Page', imageUrl: 'https://picsum.photos/seed/nft1/500/500', issueDate: '2023-10-26' },
-            { id: 'nft2', taskId: 't2', taskTitle: 'Create a Smart Contract', imageUrl: 'https://picsum.photos/seed/nft2/500/500', issueDate: '2023-09-15' },
-            { id: 'nft3', taskId: 't3', taskTitle: 'API Integration for Price Feeds', imageUrl: 'https://picsum.photos/seed/nft3/500/500', issueDate: '2023-08-01' },
-        ],
-    },
-    {
-        walletAddress: '0x5678...EfGh',
-        isCompany: true,
-        name: 'Innovate Inc.',
-        skills: [],
-        portfolio: []
-    }
+  { 
+    id: 'u1', 
+    email: 'alex@student.com', 
+    password: 'password123', 
+    role: 'student', 
+    name: 'Alex Johnson', 
+    skills: ['React', 'Node.js', 'TypeScript', 'Solidity'], 
+    walletAddress: '', 
+    profilePic: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Alex',
+    resumeUrl: 'https://gateway.pinata.cloud/ipfs/QmExampleResumeHash123',
+    education: [
+        { school: 'Metropolitan Tech University', degree: 'B.S. Computer Science', year: '2024' }
+    ],
+    portfolio: [
+        { 
+            id: 'nft-seed-1', 
+            taskId: 't-pre-1', 
+            taskTitle: 'Web3 Integration Study', 
+            imageUrl: 'https://picsum.photos/seed/micro1/500/500', 
+            issueDate: '2024-01-15' 
+        }
+    ] 
+  },
+  { 
+    id: 'u2', 
+    email: 'hr@innovate.com', 
+    password: 'password123', 
+    role: 'employer', 
+    name: 'Innovate Inc.', 
+    skills: [], 
+    walletAddress: '', 
+    education: [],
+    portfolio: [],
+    profilePic: 'https://api.dicebear.com/7.x/initials/svg?seed=II'
+  },
+  { 
+    id: 'admin', 
+    email: 'admin@microin.com', 
+    password: 'password123', 
+    role: 'admin', 
+    name: 'System Admin', 
+    skills: [], 
+    walletAddress: '', 
+    education: [],
+    portfolio: [],
+    profilePic: 'https://api.dicebear.com/7.x/bottts/svg?seed=Admin'
+  }
 ];
 
 export const tasks: Task[] = [
-  { id: 't1', title: 'Build a DApp Landing Page', company: 'ChainInnovate', description: 'Design and build a responsive landing page for our new decentralized application using React and Tailwind CSS.', skills: ['React', 'TailwindCSS', 'Web3'], reward: 150, rewardToken: 'USDC', status: 'Completed', assignee: '0x1234...AbCd' },
-  { id: 't2', title: 'Create a Smart Contract', company: 'DeFi Solutions', description: 'Develop an ERC-20 token smart contract with basic functionalities like minting and transferring.', skills: ['Solidity', 'Hardhat', 'Ethers.js'], reward: 200, rewardToken: 'USDC', status: 'Completed', assignee: '0x1234...AbCd'},
-  { id: 't4', title: 'Backend API for Task Board', company: 'DevTools Co.', description: 'Create a simple Node.js/Express backend API for managing tasks with CRUD operations.', skills: ['Node.js', 'Express', 'MongoDB'], reward: 180, rewardToken: 'USDC', status: 'Open' },
-  { id: 't5', title: 'UI Mockups for NFT Marketplace', company: 'PixelPerfect', description: 'Design high-fidelity UI mockups in Figma for a new NFT marketplace, focusing on user experience.', skills: ['Figma', 'UI/UX Design'], reward: 120, rewardToken: 'USDC', status: 'Open' },
+  { 
+    id: 't1', 
+    title: 'Fix Dashboard Bug', 
+    company: 'Innovate Inc.', 
+    employerId: 'u2', 
+    description: 'Fix a UI alignment issue in the main dashboard that occurs on mobile devices.', 
+    skills: ['CSS', 'React'], 
+    reward: 100, 
+    rewardToken: 'USDC', 
+    status: 'Open', 
+    submissions: [] 
+  },
+  { 
+    id: 't2', 
+    title: 'Smart Contract Audit', 
+    company: 'Innovate Inc.', 
+    employerId: 'u2', 
+    description: 'Review our ERC-20 token contract for potential reentrancy vulnerabilities.', 
+    skills: ['Solidity', 'Security'], 
+    reward: 200, 
+    rewardToken: 'USDC', 
+    status: 'Applied', // Use this to demo "Accepting a Student"
+    applicantId: 'u1',
+    submissions: [] 
+  },
+  { 
+    id: 't3', 
+    title: 'API Documentation', 
+    company: 'Innovate Inc.', 
+    employerId: 'u2', 
+    description: 'Write Swagger documentation for our existing Node.js REST API.', 
+    skills: ['Node.js', 'Swagger'], 
+    reward: 150, 
+    rewardToken: 'USDC', 
+    status: 'In Progress', // Use this to demo "Submitting Work"
+    assigneeId: 'u1',
+    submissions: [] 
+  },
+  { 
+    id: 't4', 
+    title: 'Frontend Unit Tests', 
+    company: 'Innovate Inc.', 
+    employerId: 'u2', 
+    description: 'Write Vitest cases for the login and registration components.', 
+    skills: ['Vitest', 'React'], 
+    reward: 120, 
+    rewardToken: 'USDC', 
+    status: 'Submitted', // Use this to demo "Employer Approving Work"
+    assigneeId: 'u1',
+    submissions: [
+        {
+            studentId: 'u1',
+            studentName: 'Alex Johnson',
+            content: 'https://github.com/alex/microin-tests',
+            submittedAt: '2024-03-20T10:00:00Z',
+            status: 'Pending'
+        }
+    ] 
+  }
 ];

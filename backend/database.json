@@ -1,0 +1,124 @@
+{
+  "users": [
+    {
+      "id": "u1",
+      "email": "alex@student.com",
+      "password": "password123",
+      "role": "student",
+      "name": "Alex Johnson",
+      "skills": [
+        "React",
+        "Node.js",
+        "TypeScript",
+        "Solidity"
+      ],
+      "walletAddress": "",
+      "profilePic": "https://api.dicebear.com/7.x/avataaars/svg?seed=Alex",
+      "resumeUrl": "https://gateway.pinata.cloud/ipfs/QmExampleResumeHash123",
+      "education": [
+        {
+          "school": "Metropolitan Tech University",
+          "degree": "B.S. Computer Science",
+          "year": "2024"
+        }
+      ],
+      "portfolio": [
+        {
+          "id": "nft-seed-1",
+          "taskId": "t-pre-1",
+          "taskTitle": "Web3 Integration Study",
+          "imageUrl": "https://picsum.photos/seed/micro1/500/500",
+          "issueDate": "2024-01-15"
+        }
+      ]
+    },
+    {
+      "id": "u2",
+      "email": "hr@innovate.com",
+      "password": "password123",
+      "role": "employer",
+      "name": "Innovate Inc.",
+      "skills": [],
+      "walletAddress": "",
+      "education": [],
+      "portfolio": [],
+      "profilePic": "https://api.dicebear.com/7.x/initials/svg?seed=II"
+    },
+    {
+      "id": "admin",
+      "email": "admin@microin.com",
+      "password": "password123",
+      "role": "admin",
+      "name": "System Admin",
+      "skills": [],
+      "walletAddress": "",
+      "education": [],
+      "portfolio": [],
+      "profilePic": "https://api.dicebear.com/7.x/bottts/svg?seed=Admin"
+    },
+    {
+      "id": "u-1769788771405",
+      "email": "kayambati@gmail.com",
+      "password": "kusuma123",
+      "name": "kusuma",
+      "role": "student",
+      "skills": [
+        "java",
+        "python",
+        "c++"
+      ],
+      "portfolio": [],
+      "education": [
+        {
+          "school": "nmit",
+          "degree": "cse",
+          "year": "2022"
+        }
+      ],
+      "walletAddress": "0x805DD398b5fC69C88b773E8901Af4756b952AA1c",
+      "profilePic": "https://api.dicebear.com/7.x/avataaars/svg?seed=kusuma",
+      "resumeUrl": ""
+    }
+  ],
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "Fix Dashboard Bug",
+      "company": "Innovate Inc.",
+      "employerId": "u2",
+      "description": "Fix a UI alignment issue in the main dashboard that occurs on mobile devices.",
+      "skills": [
+        "CSS",
+        "React"
+      ],
+      "reward": 100,
+      "rewardToken": "USDC",
+      "status": "Open",
+      "submissions": []
+    },
+    {
+      "id": "t4",
+      "title": "Frontend Unit Tests",
+      "company": "Innovate Inc.",
+      "employerId": "u2",
+      "description": "Write Vitest cases for the login and registration components.",
+      "skills": [
+        "Vitest",
+        "React"
+      ],
+      "reward": 120,
+      "rewardToken": "USDC",
+      "status": "Submitted",
+      "assigneeId": "u1",
+      "submissions": [
+        {
+          "studentId": "u1",
+          "studentName": "Alex Johnson",
+          "content": "https://github.com/alex/microin-tests",
+          "submittedAt": "2024-03-20T10:00:00Z",
+          "status": "Pending"
+        }
+      ]
+    }
+  ]
+}
