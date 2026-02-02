@@ -2,12 +2,13 @@ import * as React from 'react';
 import { useState } from 'react';
 import type { Task, User } from '../types';
 import { BuildingOfficeIcon, CodeBracketIcon } from './icons';
+import { ConnectButton } from '@rainbow-me/rainbowkit';
 
 interface TaskCardProps {
   task: Task;
   user: User | null;
   onApply: (taskId: string) => void;
-  onSubmitWork?: (taskId: string, link: string) => void; // New submission callback
+  onSubmitWork?: (taskId: string, link: string) => void;
   isRecommended?: boolean;
 }
 
@@ -22,7 +23,6 @@ const TaskCard: React.FC<TaskCardProps> = ({
 
   const isStudent = user?.role === 'student';
   const isEmployer = user?.role === 'employer';
-  const isMyTask = isStudent && (task.applicantId === user?.id || task.assigneeId === user?.id);
 
   const getStatusStyle = (status: string) => {
     switch (status) {
@@ -44,16 +44,14 @@ const TaskCard: React.FC<TaskCardProps> = ({
               {task.title}
             </h3>
             {isRecommended && (
-              <span className="text-[10px] font-black bg-brand-secondary text-white px-3 py-1 rounded-full uppercase tracking-tighter shadow-lg shadow-brand-secondary/20">
+              <span className="text-[10px] font-black bg-brand-secondary text-white px-3 py-1 rounded-full uppercase tracking-tighter">
                 AI Pick
               </span>
             )}
         </div>
 
         <div className="flex items-center text-xs font-bold text-content-200 mb-6 uppercase tracking-wider">
-            <div className="bg-base-300 p-1.5 rounded-lg mr-3">
-              <BuildingOfficeIcon className="h-4 w-4 text-brand-primary"/>
-            </div>
+            <BuildingOfficeIcon className="h-4 w-4 text-brand-primary mr-2"/>
             <span>{task.company}</span>
         </div>
 
@@ -64,11 +62,11 @@ const TaskCard: React.FC<TaskCardProps> = ({
         <div className="mb-6">
             <div className="flex items-center text-[10px] font-black text-content-200 mb-3 uppercase tracking-widest">
                 <CodeBracketIcon className="h-3 w-3 mr-2 text-brand-secondary" />
-                <span>Required Stack</span>
+                <span>Stack</span>
             </div>
             <div className="flex flex-wrap gap-2">
             {task.skills.map((skill) => (
-                <span key={skill} className="px-3 py-1 bg-base-300 border border-base-100 text-content-100 text-[10px] font-bold rounded-lg group-hover:border-brand-primary/30 transition-all">
+                <span key={skill} className="px-3 py-1 bg-base-300 border border-base-100 text-content-100 text-[10px] font-bold rounded-lg">
                   {skill}
                 </span>
             ))}
@@ -79,23 +77,21 @@ const TaskCard: React.FC<TaskCardProps> = ({
       <div className="space-y-4">
         <div className="flex justify-between items-center pt-5 border-t border-base-100">
           <div>
-              <p className="text-[10px] font-black text-content-200 uppercase tracking-widest">Bounty</p>
+              <p className="text-[10px] font-black text-content-200 uppercase tracking-widest">Reward</p>
               <p className="text-xl font-black text-brand-primary">
                 {task.reward} <span className="text-xs">{task.rewardToken}</span>
               </p>
           </div>
 
-          {/* Dynamic Action Button for Students */}
           {isStudent && task.status === 'Open' && (
             <button 
                 onClick={() => onApply(task.id)}
-                className="bg-brand-primary hover:bg-brand-secondary text-white font-black py-2.5 px-6 rounded-xl text-sm uppercase tracking-tighter transition-all shadow-lg shadow-brand-primary/20 hover:scale-105 active:scale-95"
+                className="bg-brand-primary hover:bg-brand-secondary text-white font-black py-2.5 px-6 rounded-xl text-sm uppercase tracking-tighter transition-all"
             >
-              Apply Now
+              Apply
             </button>
           )}
 
-          {/* Status Badge (When not able to apply) */}
           {(task.status !== 'Open' || isEmployer || !user) && (
             <span className={`px-4 py-1.5 text-[10px] font-black rounded-xl border uppercase tracking-widest ${getStatusStyle(task.status)}`}>
               {task.status}
@@ -103,40 +99,43 @@ const TaskCard: React.FC<TaskCardProps> = ({
           )}
         </div>
 
-        {/* WORK SUBMISSION AREA (Requirement #2) */}
+        {/* WALLET NUDGE & SUBMISSION AREA (Requirement #2) */}
         {isStudent && task.status === 'In Progress' && task.assigneeId === user?.id && (
-          <div className="mt-4 p-4 bg-brand-primary/5 rounded-2xl border border-brand-primary/20 animate-in fade-in slide-in-from-bottom-2">
-            <label className="text-[10px] font-black text-brand-primary uppercase mb-2 block">Proof of Work (URL)</label>
-            <div className="flex gap-2">
-              <input 
-                type="text" 
-                placeholder="GitHub / Drive Link" 
-                className="flex-1 bg-base-300 border border-base-100 rounded-lg p-2 text-xs outline-none focus:border-brand-primary"
-                value={submissionLink}
-                onChange={(e) => setSubmissionLink(e.target.value)}
-              />
-              <button 
-                onClick={() => onSubmitWork?.(task.id, submissionLink)}
-                disabled={!submissionLink}
-                className="bg-brand-primary text-white px-3 py-2 rounded-lg text-[10px] font-black uppercase disabled:opacity-50"
-              >
-                Submit
-              </button>
-            </div>
+          <div className="mt-4 p-4 bg-brand-primary/5 rounded-2xl border border-brand-primary/20">
+            {!user?.walletAddress ? (
+              <div className="text-center space-y-3 py-2">
+                <p className="text-[10px] font-black text-brand-primary uppercase tracking-widest">Wallet Link Required</p>
+                <p className="text-[11px] text-content-200 leading-tight">You must connect your wallet to submit work and receive your SkillNFT reward.</p>
+                <div className="flex justify-center scale-90"><ConnectButton /></div>
+              </div>
+            ) : (
+              <>
+                <label className="text-[10px] font-black text-brand-primary uppercase mb-2 block">Proof of Work (URL)</label>
+                <div className="flex gap-2">
+                  <input 
+                    type="text" 
+                    placeholder="GitHub / Drive Link" 
+                    className="flex-1 bg-base-300 border border-base-100 rounded-lg p-2 text-xs outline-none focus:border-brand-primary"
+                    value={submissionLink}
+                    onChange={(e) => setSubmissionLink(e.target.value)}
+                  />
+                  <button 
+                    onClick={() => onSubmitWork?.(task.id, submissionLink)}
+                    disabled={!submissionLink}
+                    className="bg-brand-primary text-white px-3 py-2 rounded-lg text-[10px] font-black uppercase disabled:opacity-50"
+                  >
+                    Submit
+                  </button>
+                </div>
+              </>
+            )}
           </div>
         )}
 
         {/* FEEDBACK FOR APPLIED STATUS */}
         {isStudent && task.status === 'Applied' && task.applicantId === user?.id && (
           <p className="text-[10px] text-center font-bold text-purple-400 uppercase tracking-tighter italic">
-            Waiting for employer to review your profile...
-          </p>
-        )}
-
-        {/* FEEDBACK FOR SUBMITTED STATUS */}
-        {isStudent && task.status === 'Submitted' && task.assigneeId === user?.id && (
-          <p className="text-[10px] text-center font-bold text-blue-400 uppercase tracking-tighter italic">
-            Solution submitted. Verifying deliverables...
+            Application pending employer review...
           </p>
         )}
       </div>

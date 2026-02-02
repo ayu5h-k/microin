@@ -65,7 +65,8 @@
       "skills": [
         "java",
         "python",
-        "c++"
+        "c++",
+        "SQL"
       ],
       "portfolio": [],
       "education": [
@@ -81,6 +82,23 @@
     }
   ],
   "tasks": [
+    {
+      "title": "Data Analytics",
+      "description": "We need interns who can create insights",
+      "skills": [
+        "SQL",
+        " Python",
+        " tableau"
+      ],
+      "reward": 300,
+      "rewardToken": "USDC",
+      "employerId": "u2",
+      "company": "Innovate Inc.",
+      "submissions": [],
+      "status": "Applied",
+      "id": "task-1769842136835",
+      "applicantId": "u-1769788771405"
+    },
     {
       "id": "t1",
       "title": "Fix Dashboard Bug",

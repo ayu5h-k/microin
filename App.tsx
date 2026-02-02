@@ -9,7 +9,8 @@ import { StudentView, CompanyView } from './types';
 import type { Task, User } from './types';
 import * as api from './services/apiService';
 import { PlusCircleIcon, SparklesIcon, BriefcaseIcon } from './components/icons';
-import { useAccount } from 'wagmi';
+// Added useDisconnect to the import list
+import { useAccount, useDisconnect } from 'wagmi';
 
 // --- Sub-Components ---
 
@@ -116,6 +117,9 @@ const App: React.FC = () => {
     const [editingTask, setEditingTask] = useState<Task | null>(null);
 
     const { address, isConnected } = useAccount();
+    
+    // NEW: Destructure the disconnect function from wagmi
+    const { disconnect } = useDisconnect();
 
     const loadData = useCallback(async () => {
         try {
@@ -136,7 +140,13 @@ const App: React.FC = () => {
     // Handlers
     const handleLogin = async (e: string, p: string) => setUser(await api.login(e, p));
     const handleSignup = async (data: any) => setUser(await api.signup(data));
-    const handleLogout = () => { setUser(null); setIsGuest(false); };
+    
+    // UPDATED: Disconnect the wallet when the user logs out
+    const handleLogout = () => { 
+        disconnect(); // This forces the wallet to disconnect from the site
+        setUser(null); 
+        setIsGuest(false); 
+    };
 
     const handleApply = async (taskId: string) => {
         if (!user) return;
