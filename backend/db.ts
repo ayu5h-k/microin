@@ -16,11 +16,22 @@ export const users: User[] = [
     ],
     portfolio: [
         { 
-            id: 'nft-seed-1', 
+            id: 'cert-seed-1', 
             taskId: 't-pre-1', 
             taskTitle: 'Web3 Integration Study', 
-            imageUrl: 'https://picsum.photos/seed/micro1/500/500', 
-            issueDate: '2024-01-15' 
+            imageUrl: 'https://api.dicebear.com/7.x/identicon/svg?seed=t-pre-1', 
+            issueDate: '2024-01-15',
+            certificateData: {
+                id: "urn:uuid:seed-cert-001",
+                type: "Blockcert",
+                issuer: "ChainInnovate",
+                issuanceDate: "2024-01-15T10:00:00Z",
+                recipientName: "Alex Johnson",
+                recipientWallet: "0x000...000",
+                taskTitle: "Web3 Integration Study",
+                description: "Deep dive into blockchain connectivity.",
+                verificationHash: "0x7d9f...seed_anchor"
+            }
         }
     ] 
   },
@@ -55,7 +66,7 @@ export const tasks: Task[] = [
     id: 't1', 
     title: 'Fix Dashboard Bug', 
     company: 'Innovate Inc.', 
-    employerId: 'u2', 
+    employerId: 'u2', // Matches Innovate Inc user id
     description: 'Fix a UI alignment issue in the main dashboard that occurs on mobile devices.', 
     skills: ['CSS', 'React'], 
     reward: 100, 
@@ -72,8 +83,8 @@ export const tasks: Task[] = [
     skills: ['Solidity', 'Security'], 
     reward: 200, 
     rewardToken: 'USDC', 
-    status: 'Applied', // Use this to demo "Accepting a Student"
-    applicantId: 'u1',
+    status: 'Applied', 
+    applicantId: 'u1', // Student u1 has applied
     submissions: [] 
   },
   { 
@@ -85,8 +96,8 @@ export const tasks: Task[] = [
     skills: ['Node.js', 'Swagger'], 
     reward: 150, 
     rewardToken: 'USDC', 
-    status: 'In Progress', // Use this to demo "Submitting Work"
-    assigneeId: 'u1',
+    status: 'In Progress', 
+    assigneeId: 'u1', // Student u1 is currently working on this
     submissions: [] 
   },
   { 
@@ -98,7 +109,7 @@ export const tasks: Task[] = [
     skills: ['Vitest', 'React'], 
     reward: 120, 
     rewardToken: 'USDC', 
-    status: 'Submitted', // Use this to demo "Employer Approving Work"
+    status: 'Submitted', 
     assigneeId: 'u1',
     submissions: [
         {

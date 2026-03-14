@@ -24,11 +24,22 @@
       ],
       "portfolio": [
         {
-          "id": "nft-seed-1",
+          "id": "cert-seed-1",
           "taskId": "t-pre-1",
           "taskTitle": "Web3 Integration Study",
-          "imageUrl": "https://picsum.photos/seed/micro1/500/500",
-          "issueDate": "2024-01-15"
+          "imageUrl": "https://api.dicebear.com/7.x/identicon/svg?seed=t-pre-1",
+          "issueDate": "2024-01-15",
+          "certificateData": {
+            "id": "urn:uuid:seed-cert-001",
+            "type": "Blockcert",
+            "issuer": "ChainInnovate",
+            "issuanceDate": "2024-01-15T10:00:00Z",
+            "recipientName": "Alex Johnson",
+            "recipientWallet": "0x000...000",
+            "taskTitle": "Web3 Integration Study",
+            "description": "Deep dive into blockchain connectivity.",
+            "verificationHash": "0x7d9f...seed_anchor"
+          }
         }
       ]
     },
@@ -57,47 +68,44 @@
       "profilePic": "https://api.dicebear.com/7.x/bottts/svg?seed=Admin"
     },
     {
-      "id": "u-1769788771405",
-      "email": "kayambati@gmail.com",
-      "password": "kusuma123",
-      "name": "kusuma",
+      "id": "u-1773447210533",
+      "email": "akle9end@gmail.com",
+      "password": "hi",
+      "name": "a",
       "role": "student",
-      "skills": [
-        "java",
-        "python",
-        "c++",
-        "SQL"
-      ],
       "portfolio": [],
-      "education": [
-        {
-          "school": "nmit",
-          "degree": "cse",
-          "year": "2022"
-        }
-      ],
-      "walletAddress": "0x805DD398b5fC69C88b773E8901Af4756b952AA1c",
-      "profilePic": "https://api.dicebear.com/7.x/avataaars/svg?seed=kusuma",
-      "resumeUrl": ""
+      "skills": [],
+      "education": [],
+      "walletAddress": "",
+      "profilePic": "https://api.dicebear.com/7.x/avataaars/svg?seed=a"
     }
   ],
   "tasks": [
     {
-      "title": "Data Analytics",
-      "description": "We need interns who can create insights",
+      "title": "afsaf",
+      "description": "sfdfs",
       "skills": [
-        "SQL",
-        " Python",
-        " tableau"
+        "afsf"
       ],
-      "reward": 300,
-      "rewardToken": "USDC",
+      "reward": 100,
       "employerId": "u2",
       "company": "Innovate Inc.",
-      "submissions": [],
-      "status": "Applied",
-      "id": "task-1769842136835",
-      "applicantId": "u-1769788771405"
+      "id": "t-1773447254219",
+      "status": "Open",
+      "submissions": []
+    },
+    {
+      "title": "afaf",
+      "description": "sfdg",
+      "skills": [
+        "sfg"
+      ],
+      "reward": 200,
+      "employerId": "u2",
+      "company": "Innovate Inc.",
+      "id": "t-1773447128657",
+      "status": "Open",
+      "submissions": []
     },
     {
       "id": "t1",
@@ -112,6 +120,38 @@
       "reward": 100,
       "rewardToken": "USDC",
       "status": "Open",
+      "submissions": []
+    },
+    {
+      "id": "t2",
+      "title": "Smart Contract Audit",
+      "company": "Innovate Inc.",
+      "employerId": "u2",
+      "description": "Review our ERC-20 token contract for potential reentrancy vulnerabilities.",
+      "skills": [
+        "Solidity",
+        "Security"
+      ],
+      "reward": 200,
+      "rewardToken": "USDC",
+      "status": "Applied",
+      "applicantId": "u1",
+      "submissions": []
+    },
+    {
+      "id": "t3",
+      "title": "API Documentation",
+      "company": "Innovate Inc.",
+      "employerId": "u2",
+      "description": "Write Swagger documentation for our existing Node.js REST API.",
+      "skills": [
+        "Node.js",
+        "Swagger"
+      ],
+      "reward": 150,
+      "rewardToken": "USDC",
+      "status": "In Progress",
+      "assigneeId": "u1",
       "submissions": []
     },
     {

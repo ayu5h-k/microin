@@ -1,19 +1,21 @@
 export type UserRole = 'student' | 'employer' | 'admin';
 
-// NEW: Structure for Education details
 export interface Education {
   school: string;
   degree: string;
   year: string;
 }
 
-// Submissions linked to specific students
-export interface Submission {
-  studentId: string;
-  studentName: string;
-  content: string; // The link (GitHub, Drive, etc.) or text submission
-  submittedAt: string;
-  status: 'Pending' | 'Approved';
+export interface Blockcert {
+  id: string;
+  type: string;
+  issuer: string;
+  issuanceDate: string;
+  recipientName: string;
+  recipientWallet: string;
+  taskTitle: string;
+  description: string;
+  verificationHash: string;
 }
 
 export interface SkillNFT {
@@ -22,6 +24,15 @@ export interface SkillNFT {
   taskTitle: string;
   imageUrl: string;
   issueDate: string;
+  certificateData: Blockcert; 
+}
+
+export interface Submission {
+  studentId: string;
+  studentName: string;
+  content: string; 
+  submittedAt: string;
+  status: 'Pending' | 'Approved';
 }
 
 export interface Task {
@@ -33,17 +44,9 @@ export interface Task {
   skills: string[];
   reward: number;
   rewardToken: string;
-  /**
-   * New Professional Workflow:
-   * Open: Waiting for applicants
-   * Applied: Student applied, Employer is reviewing their profile
-   * In Progress: Employer accepted student, student is working
-   * Submitted: Student uploaded their work, waiting for final approval
-   * Completed: Task finished, NFT minted
-   */
   status: 'Open' | 'Applied' | 'In Progress' | 'Submitted' | 'Completed';
-  applicantId?: string; // ID of the student who just applied
-  assigneeId?: string;  // ID of the student chosen to do the work
+  applicantId?: string; 
+  assigneeId?: string; 
   submissions: Submission[];
 }
 
@@ -56,20 +59,10 @@ export interface User {
   name: string;
   skills: string[];
   portfolio: SkillNFT[];
-  // NEW: Profile enhancement fields
   education: Education[];
-  resumeUrl?: string;   // Link to hosted resume
-  profilePic?: string;  // URL to profile image
+  resumeUrl?: string;
+  profilePic?: string;
 }
 
-export enum StudentView { 
-  Marketplace, 
-  Portfolio,
-  ProfileEditor // Added for the new profile features
-}
-
-export enum CompanyView { 
-  Dashboard, 
-  PostTask,
-  EditTask // Added for CRUD support
-}
+export enum StudentView { Marketplace, Portfolio, ProfileEditor }
+export enum CompanyView { Dashboard, PostTask }

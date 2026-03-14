@@ -1,27 +1,25 @@
-
-import React from 'react';
+import * as React from 'react';
 import type { SkillNFT } from '../types';
 
-interface NftCardProps {
-  nft: SkillNFT;
-}
+const NftCard: React.FC<{ nft: SkillNFT }> = ({ nft }) => {
+    const download = () => {
+        const blob = new Blob([JSON.stringify(nft.certificateData, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `Certificate-${nft.taskTitle}.json`;
+        link.click();
+    };
 
-const NftCard: React.FC<NftCardProps> = ({ nft }) => {
-  return (
-    <div className="bg-base-200 rounded-lg shadow-lg overflow-hidden border border-base-300 hover:shadow-brand-primary/40 transition-shadow duration-300 group">
-      <div className="aspect-w-1 aspect-h-1 w-full overflow-hidden">
-        <img
-          src={nft.imageUrl}
-          alt={nft.taskTitle}
-          className="w-full h-full object-cover object-center transition-transform duration-300 group-hover:scale-110"
-        />
-      </div>
-      <div className="p-4 bg-base-300">
-        <h3 className="text-md font-semibold text-content-100 truncate">{nft.taskTitle}</h3>
-        <p className="text-sm text-content-200">Issued: {nft.issueDate}</p>
-      </div>
-    </div>
-  );
+    return (
+        <div className="bg-base-200 rounded-[2rem] border border-base-300 p-6 shadow-xl text-center">
+            <img src={nft.imageUrl} className="h-24 w-24 rounded-full mx-auto mb-4 border-2 border-brand-primary p-1" alt="Badge" />
+            <h3 className="font-black text-sm uppercase tracking-tighter">{nft.taskTitle}</h3>
+            <p className="text-[10px] text-content-200 mt-1">Issued: {nft.issueDate}</p>
+            <button onClick={download} className="mt-4 w-full bg-brand-primary/10 text-brand-primary py-2 rounded-xl text-[10px] font-black uppercase border border-brand-primary/20 hover:bg-brand-primary hover:text-white transition-all">
+                Download Blockcert
+            </button>
+        </div>
+    );
 };
-
 export default NftCard;

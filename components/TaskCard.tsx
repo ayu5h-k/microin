@@ -1,146 +1,57 @@
 import * as React from 'react';
-import { useState } from 'react';
-import type { Task, User } from '../types';
-import { BuildingOfficeIcon, CodeBracketIcon } from './icons';
 import { ConnectButton } from '@rainbow-me/rainbowkit';
+import { useAccount } from 'wagmi';
 
-interface TaskCardProps {
-  task: Task;
-  user: User | null;
-  onApply: (taskId: string) => void;
-  onSubmitWork?: (taskId: string, link: string) => void;
-  isRecommended?: boolean;
-}
-
-const TaskCard: React.FC<TaskCardProps> = ({ 
-  task, 
-  user, 
-  onApply, 
-  onSubmitWork,
-  isRecommended = false 
-}) => {
-  const [submissionLink, setSubmissionLink] = useState('');
-
+const TaskCard = ({ task, user, onApply, onSubmitWork }: any) => {
+  const [link, setLink] = React.useState('');
+  const { isConnected } = useAccount();
   const isStudent = user?.role === 'student';
-  const isEmployer = user?.role === 'employer';
 
-  const getStatusStyle = (status: string) => {
-    switch (status) {
-      case 'Applied': return 'bg-purple-500/20 text-purple-300 border-purple-500/30';
-      case 'In Progress': return 'bg-yellow-500/20 text-yellow-300 border-yellow-500/30';
-      case 'Submitted': return 'bg-blue-500/20 text-blue-300 border-blue-500/30';
-      case 'Completed': return 'bg-green-500/20 text-green-400 border-green-500/30';
-      default: return 'bg-base-300 text-content-200 border-base-100';
-    }
+  const statusColor = (s:string) => {
+      if(s === 'Open') return 'text-cyan-400 bg-cyan-400/10 border-cyan-400/20';
+      if(s === 'Applied') return 'text-purple-400 bg-purple-400/10 border-purple-400/20';
+      if(s === 'In Progress') return 'text-yellow-400 bg-yellow-400/10 border-yellow-400/20';
+      if(s === 'Submitted') return 'text-blue-400 bg-blue-400/10 border-blue-400/20';
+      return 'text-content-200 bg-base-300';
   };
 
   return (
-    <div className={`bg-base-200 rounded-[2rem] shadow-xl p-7 flex flex-col justify-between border-2 transition-all duration-300 group ${
-      isRecommended ? 'border-brand-secondary/40 shadow-brand-secondary/10' : 'border-base-300 hover:border-brand-primary/50'
-    }`}>
+    <div className="bg-[#1E293B] rounded-[2.5rem] border border-slate-700 p-8 flex flex-col justify-between shadow-2xl transition-all hover:scale-[1.02] hover:border-brand-primary/50 relative overflow-hidden group">
+      <div className="absolute -right-4 -top-4 w-24 h-24 bg-brand-primary/5 rounded-full blur-3xl group-hover:bg-brand-primary/10" />
+      
       <div>
         <div className="flex justify-between items-start mb-4">
-            <h3 className="text-xl font-black text-content-100 leading-tight group-hover:text-brand-primary transition-colors">
-              {task.title}
-            </h3>
-            {isRecommended && (
-              <span className="text-[10px] font-black bg-brand-secondary text-white px-3 py-1 rounded-full uppercase tracking-tighter">
-                AI Pick
-              </span>
-            )}
+            <h3 className="text-xl font-black text-white leading-tight">{task.title}</h3>
         </div>
-
-        <div className="flex items-center text-xs font-bold text-content-200 mb-6 uppercase tracking-wider">
-            <BuildingOfficeIcon className="h-4 w-4 text-brand-primary mr-2"/>
-            <span>{task.company}</span>
-        </div>
-
-        <p className="text-content-200 text-sm mb-6 line-clamp-3 leading-relaxed">
-          {task.description}
-        </p>
-
-        <div className="mb-6">
-            <div className="flex items-center text-[10px] font-black text-content-200 mb-3 uppercase tracking-widest">
-                <CodeBracketIcon className="h-3 w-3 mr-2 text-brand-secondary" />
-                <span>Stack</span>
-            </div>
-            <div className="flex flex-wrap gap-2">
-            {task.skills.map((skill) => (
-                <span key={skill} className="px-3 py-1 bg-base-300 border border-base-100 text-content-100 text-[10px] font-bold rounded-lg">
-                  {skill}
-                </span>
-            ))}
-            </div>
-        </div>
+        <p className="text-[10px] uppercase font-black text-brand-primary mb-6 tracking-widest">{task.company}</p>
+        <p className="text-sm text-slate-400 line-clamp-3 mb-8 leading-relaxed italic">"{task.description}"</p>
       </div>
 
-      <div className="space-y-4">
-        <div className="flex justify-between items-center pt-5 border-t border-base-100">
-          <div>
-              <p className="text-[10px] font-black text-content-200 uppercase tracking-widest">Reward</p>
-              <p className="text-xl font-black text-brand-primary">
-                {task.reward} <span className="text-xs">{task.rewardToken}</span>
-              </p>
-          </div>
-
-          {isStudent && task.status === 'Open' && (
-            <button 
-                onClick={() => onApply(task.id)}
-                className="bg-brand-primary hover:bg-brand-secondary text-white font-black py-2.5 px-6 rounded-xl text-sm uppercase tracking-tighter transition-all"
-            >
-              Apply
-            </button>
-          )}
-
-          {(task.status !== 'Open' || isEmployer || !user) && (
-            <span className={`px-4 py-1.5 text-[10px] font-black rounded-xl border uppercase tracking-widest ${getStatusStyle(task.status)}`}>
-              {task.status}
-            </span>
-          )}
+      <div className="pt-6 border-t border-slate-700/50">
+        <div className="flex justify-between items-center mb-6">
+            <p className="text-2xl font-black text-white">{task.reward}<span className="text-xs ml-1 text-slate-500">USDC</span></p>
+            {isStudent && task.status === 'Open' ? (
+                <button onClick={() => onApply(task.id)} className="bg-brand-primary hover:bg-brand-secondary px-8 py-2.5 rounded-2xl font-black text-xs uppercase text-white shadow-lg shadow-brand-primary/20">Apply</button>
+            ) : <span className={`text-[9px] font-black uppercase px-3 py-1 rounded-full border ${statusColor(task.status)}`}>{task.status}</span>}
         </div>
 
-        {/* WALLET NUDGE & SUBMISSION AREA (Requirement #2) */}
         {isStudent && task.status === 'In Progress' && task.assigneeId === user?.id && (
-          <div className="mt-4 p-4 bg-brand-primary/5 rounded-2xl border border-brand-primary/20">
-            {!user?.walletAddress ? (
-              <div className="text-center space-y-3 py-2">
-                <p className="text-[10px] font-black text-brand-primary uppercase tracking-widest">Wallet Link Required</p>
-                <p className="text-[11px] text-content-200 leading-tight">You must connect your wallet to submit work and receive your SkillNFT reward.</p>
-                <div className="flex justify-center scale-90"><ConnectButton /></div>
-              </div>
-            ) : (
-              <>
-                <label className="text-[10px] font-black text-brand-primary uppercase mb-2 block">Proof of Work (URL)</label>
-                <div className="flex gap-2">
-                  <input 
-                    type="text" 
-                    placeholder="GitHub / Drive Link" 
-                    className="flex-1 bg-base-300 border border-base-100 rounded-lg p-2 text-xs outline-none focus:border-brand-primary"
-                    value={submissionLink}
-                    onChange={(e) => setSubmissionLink(e.target.value)}
-                  />
-                  <button 
-                    onClick={() => onSubmitWork?.(task.id, submissionLink)}
-                    disabled={!submissionLink}
-                    className="bg-brand-primary text-white px-3 py-2 rounded-lg text-[10px] font-black uppercase disabled:opacity-50"
-                  >
-                    Submit
-                  </button>
-                </div>
-              </>
-            )}
-          </div>
-        )}
-
-        {/* FEEDBACK FOR APPLIED STATUS */}
-        {isStudent && task.status === 'Applied' && task.applicantId === user?.id && (
-          <p className="text-[10px] text-center font-bold text-purple-400 uppercase tracking-tighter italic">
-            Application pending employer review...
-          </p>
+           <div className="mt-2 p-6 bg-base-100/50 rounded-3xl border border-slate-700 shadow-inner">
+             {!isConnected ? (
+               <div className="space-y-3">
+                 <p className="text-[9px] font-black text-brand-primary uppercase text-center tracking-widest">Connect Wallet to finish</p>
+                 <div className="flex justify-center scale-75"><ConnectButton /></div>
+               </div>
+             ) : (
+               <div className="space-y-4">
+                 <input className="w-full bg-base-300 border border-slate-600 p-3 rounded-xl text-xs outline-none focus:border-brand-primary" placeholder="GitHub Work Link" value={link} onChange={e => setLink(e.target.value)} />
+                 <button onClick={() => link && onSubmitWork(task.id, link)} className="w-full bg-brand-primary text-white py-3 rounded-xl text-[10px] font-black uppercase tracking-[0.2em] shadow-lg">Submit Deliverables</button>
+               </div>
+             )}
+           </div>
         )}
       </div>
     </div>
   );
 };
-
 export default TaskCard;

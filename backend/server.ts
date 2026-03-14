@@ -1,221 +1,116 @@
-// --- Imports ---
 import express, { Request, Response } from 'express';
 import cors from 'cors';
 import 'dotenv/config';
 import fs from 'fs';
 import path from 'path';
 import { GoogleGenAI } from "@google/genai";
-import type { Task, User, SkillNFT } from './types';
+import type { Task, User, SkillNFT, Blockcert } from './types';
 import { tasks as initialTasks, users as initialUsers } from './db';
 
 const app = express();
 const port = 3001;
-
-// --- DATABASE PERSISTENCE CONFIG ---
 const DB_FILE = path.join(__dirname, 'database.json');
 
-// Initialize local database file if it doesn't exist
-const initDB = () => {
-    if (!fs.existsSync(DB_FILE)) {
-        // We ensure initial users and tasks have the correct structure
-        const initialData = { users: initialUsers, tasks: initialTasks };
-        fs.writeFileSync(DB_FILE, JSON.stringify(initialData, null, 2));
-        console.log("📁 Database file initialized.");
-    }
+const loadDB = () => {
+    if (!fs.existsSync(DB_FILE)) fs.writeFileSync(DB_FILE, JSON.stringify({ users: initialUsers, tasks: initialTasks }, null, 2));
+    return JSON.parse(fs.readFileSync(DB_FILE, 'utf-8'));
 };
+const saveDB = () => fs.writeFileSync(DB_FILE, JSON.stringify({ users, tasks }, null, 2));
 
-const getDB = (): { users: User[], tasks: Task[] } => {
-    const data = fs.readFileSync(DB_FILE, 'utf-8');
-    return JSON.parse(data);
-};
+let { users, tasks } = loadDB();
 
-const persistData = (updatedUsers: User[], updatedTasks: Task[]) => {
-    fs.writeFileSync(DB_FILE, JSON.stringify({ users: updatedUsers, tasks: updatedTasks }, null, 2));
-};
-
-initDB();
-// Load working data into local variables
-let { users, tasks } = getDB();
-
-// --- Middleware ---
 app.use(cors({ origin: '*' }));
 app.use(express.json());
 
-// --- Gemini AI Setup ---
 const apiKey = process.env.API_KEY || "";
 const genAI = apiKey ? new GoogleGenAI({ apiKey }) : null;
 
-// --- AUTH ROUTES ---
-
-app.post('/api/auth/login', (req: Request, res: Response) => {
-  const { email, password } = req.body;
-  const user = users.find(u => u.email === email && u.password === password);
-  
-  if (user) {
-    const { password: _, ...userWithoutPassword } = user;
-    res.json(userWithoutPassword);
-  } else {
-    res.status(401).json({ error: 'Invalid email or password' });
-  }
+// --- AUTH ---
+app.post('/api/auth/login', (req, res) => {
+    const user = users.find((u: any) => u.email === req.body.email && u.password === req.body.password);
+    if (user) { const { password, ...clean } = user; res.json(clean); } else res.status(401).send();
 });
 
-app.post('/api/auth/signup', (req: Request, res: Response) => {
+app.post('/api/auth/signup', (req, res) => {
     const { email, password, name, role } = req.body;
-
-    if (users.find(u => u.email === email)) {
-        return res.status(400).json({ error: 'User already exists' });
-    }
-
-    const newUser: User = { 
-        id: `u-${Date.now()}`, 
-        email, 
-        password, // This is now correctly saved to the array
-        name, 
-        role, 
-        skills: [], 
-        portfolio: [], 
-        education: [], 
-        walletAddress: '', 
-        profilePic: `https://api.dicebear.com/7.x/avataaars/svg?seed=${name}`,
-        resumeUrl: ''
+    if (users.find((u: any) => u.email === email)) return res.status(400).send();
+    const newUser = { 
+        id: `u-${Date.now()}`, email, password, name, role, portfolio: [], skills: [], education: [], walletAddress: '',
+        profilePic: `https://api.dicebear.com/7.x/avataaars/svg?seed=${name}`
     };
-
-    users.push(newUser);
-    persistData(users, tasks); // Save to database.json immediately
-
-    const { password: _, ...userWithoutPassword } = newUser;
-    res.status(201).json(userWithoutPassword);
+    users.push(newUser); saveDB(); res.json(newUser);
 });
 
-// --- USER PROFILE ROUTES ---
-
-app.get('/api/users', (req: Request, res: Response) => {
-  res.json(users.map(({ password, ...u }) => u));
-});
-
-// Req 1: Profile Updates
-app.patch('/api/users/:id', (req: Request, res: Response) => {
-    const userIndex = users.findIndex(u => u.id === req.params.id);
-    if (userIndex > -1) {
-        users[userIndex] = { ...users[userIndex], ...req.body };
-        persistData(users, tasks);
-        res.json(users[userIndex]);
+// --- STUDENT ACTIONS ---
+app.post('/api/tasks/:id/apply', (req, res) => {
+    const t = tasks.find((x: any) => x.id === req.params.id);
+    if (t) {
+        t.status = 'Applied';
+        t.applicantId = req.body.userId;
+        saveDB(); res.json(t);
     } else res.status(404).send();
 });
 
-app.post('/api/users/:id/link-wallet', (req: Request, res: Response) => {
-  const userIndex = users.findIndex(u => u.id === req.params.id);
-  if (userIndex > -1) {
-    users[userIndex].walletAddress = req.body.address;
-    persistData(users, tasks);
-    res.json(users[userIndex]);
-  } else res.status(404).send();
-});
-
-// --- TASK CRUD (Requirement #3) ---
-
-app.get('/api/tasks', (req: Request, res: Response) => res.json(tasks));
-
-app.post('/api/tasks', (req: Request, res: Response) => {
-  const newTask: Task = { ...req.body, id: `task-${Date.now()}`, status: 'Open', submissions: [] };
-  tasks.unshift(newTask);
-  persistData(users, tasks);
-  res.status(201).json(newTask);
-});
-
-app.patch('/api/tasks/:id', (req: Request, res: Response) => {
-    const idx = tasks.findIndex(t => t.id === req.params.id);
-    if (idx > -1) {
-        tasks[idx] = { ...tasks[idx], ...req.body };
-        persistData(users, tasks);
-        res.json(tasks[idx]);
-    } else res.status(404).send();
-});
-
-app.delete('/api/tasks/:id', (req: Request, res: Response) => {
-    tasks = tasks.filter(t => t.id !== req.params.id);
-    persistData(users, tasks);
-    res.status(204).send();
-});
-
-// --- WORKFLOW LOGIC (Requirement #2) ---
-
-// Step 1: Student applies
-app.post('/api/tasks/:id/apply', (req: Request, res: Response) => {
-  const task = tasks.find(t => t.id === req.params.id);
-  if (task) {
-    task.status = 'Applied';
-    task.applicantId = req.body.userId;
-    persistData(users, tasks);
-    res.json(task);
-  } else res.status(404).send();
-});
-
-// Step 2: Employer accepts student
-app.post('/api/tasks/:id/accept-student', (req: Request, res: Response) => {
-    const task = tasks.find(t => t.id === req.params.id);
-    if (task && task.applicantId) {
-        task.status = 'In Progress';
-        task.assigneeId = task.applicantId; 
-        persistData(users, tasks);
-        res.json(task);
-    } else res.status(400).send();
-});
-
-// Step 3: Student submits work
-app.post('/api/tasks/:id/submit', (req: Request, res: Response) => {
-  const task = tasks.find(t => t.id === req.params.id);
-  if (task) {
-    task.status = 'Submitted';
-    task.submissions.push({
-      studentId: req.body.studentId,
-      studentName: req.body.studentName,
-      content: req.body.content,
-      submittedAt: new Date().toISOString(),
-      status: 'Pending'
-    });
-    persistData(users, tasks);
-    res.json(task);
-  } else res.status(404).send();
-});
-
-// Step 4: Employer approves work & Mints NFT
-app.post('/api/tasks/:id/approve', (req: Request, res: Response) => {
-  const tIdx = tasks.findIndex(t => t.id === req.params.id);
-  if (tIdx > -1) {
-    const task = tasks[tIdx];
-    task.status = 'Completed';
-    const uIdx = users.findIndex(u => u.id === task.assigneeId);
-    if (uIdx > -1) {
-      const newNft: SkillNFT = {
-        id: `nft-${Date.now()}`, taskId: task.id, taskTitle: task.title,
-        imageUrl: `https://picsum.photos/seed/${task.id}/500/500`,
-        issueDate: new Date().toISOString().split('T')[0],
-      };
-      users[uIdx].portfolio.unshift(newNft);
-      persistData(users, tasks);
-      return res.json({ task, updatedUser: users[uIdx] });
+app.post('/api/tasks/:id/submit', (req, res) => {
+    const t = tasks.find((x: any) => x.id === req.params.id);
+    if (t) {
+        t.status = 'Submitted';
+        t.submissions = [{ ...req.body, submittedAt: new Date().toISOString(), status: 'Pending' }];
+        saveDB(); res.json(t);
     }
-  }
-  res.status(404).send();
 });
 
-// --- AI RECOMMENDATIONS ---
-app.post('/api/recommendations', async (req: Request, res: Response) => {
-  if (!genAI) return res.status(503).json({ error: "AI not configured" });
-  const { skills } = req.body;
-  const prompt = `Student skills: [${skills.join(', ')}]. Generate 3 internships for MICROIN. Return JSON array with keys: id, title, company, description, skills (array), reward, rewardToken (USDC), status ('Open').`;
-  
-  try {
-    const model = (genAI as any).getGenerativeModel({ model: "gemini-1.5-flash" });
-    const result = await model.generateContent(prompt);
-    let jsonText = result.response.text().trim();
-    if (jsonText.startsWith("```json")) jsonText = jsonText.substring(7, jsonText.length - 3).trim();
-    res.json(JSON.parse(jsonText));
-  } catch (error) { 
-    console.error("AI Error:", error);
-    res.status(500).json([]); 
-  }
+// --- EMPLOYER ACTIONS ---
+app.post('/api/tasks/:id/accept-student', (req, res) => {
+    const t = tasks.find((x: any) => x.id === req.params.id);
+    if (t) {
+        t.status = 'In Progress';
+        t.assigneeId = t.applicantId;
+        saveDB(); res.json(t);
+    }
 });
 
-app.listen(port, () => console.log(`✅ Persistent Server running at http://localhost:${port}`));
+app.post('/api/tasks/:id/approve', (req, res) => {
+    const t = tasks.find((x: any) => x.id === req.params.id);
+    if (t && t.assigneeId) {
+        t.status = 'Completed';
+        const student = users.find((u: any) => u.id === t.assigneeId);
+        if (student) {
+            const cert: Blockcert = {
+                id: `urn:uuid:${Date.now()}`, type: "Blockcert", issuer: t.company, issuanceDate: new Date().toISOString(),
+                recipientName: student.name, recipientWallet: student.walletAddress, taskTitle: t.title,
+                description: t.description, verificationHash: `0x${Math.random().toString(16).slice(2, 42)}`
+            };
+            student.portfolio.unshift({
+                id: `cert-${Date.now()}`, taskId: t.id, taskTitle: t.title,
+                imageUrl: `https://api.dicebear.com/7.x/identicon/svg?seed=${t.id}`,
+                issueDate: new Date().toISOString().split('T')[0], certificateData: cert
+            });
+            saveDB(); res.json({ task: t, updatedUser: student });
+        }
+    }
+});
+
+// CRUD
+app.post('/api/tasks', (req, res) => {
+    const newTask = { ...req.body, id: `t-${Date.now()}`, status: 'Open', submissions: [] };
+    tasks.unshift(newTask); saveDB(); res.status(201).json(newTask);
+});
+
+app.patch('/api/tasks/:id', (req, res) => {
+    const idx = tasks.findIndex((t: any) => t.id === req.params.id);
+    if (idx > -1) { tasks[idx] = { ...tasks[idx], ...req.body }; saveDB(); res.json(tasks[idx]); }
+});
+
+app.delete('/api/tasks/:id', (req, res) => {
+    tasks = tasks.filter((t: any) => t.id !== req.params.id); saveDB(); res.status(204).send();
+});
+
+app.get('/api/tasks', (req, res) => res.json(tasks));
+app.get('/api/users', (req, res) => res.json(users.map(({password, ...u}:any) => u)));
+app.patch('/api/users/:id', (req, res) => {
+    const idx = users.findIndex((u:any) => u.id === req.params.id);
+    if (idx > -1) { users[idx] = { ...users[idx], ...req.body }; saveDB(); res.json(users[idx]); }
+});
+
+app.listen(port, () => console.log(`🚀 Persistent Engine running at ${port}`));
