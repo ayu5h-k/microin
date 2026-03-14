@@ -68,45 +68,39 @@
       "profilePic": "https://api.dicebear.com/7.x/bottts/svg?seed=Admin"
     },
     {
-      "id": "u-1773447210533",
+      "id": "u-1773448169130",
       "email": "akle9end@gmail.com",
       "password": "hi",
-      "name": "a",
+      "name": "ayush",
       "role": "student",
-      "portfolio": [],
+      "portfolio": [
+        {
+          "id": "cert-1773448302643",
+          "taskId": "t1",
+          "taskTitle": "Fix Dashboard Bug",
+          "imageUrl": "https://api.dicebear.com/7.x/identicon/svg?seed=t1",
+          "issueDate": "2026-03-14",
+          "certificateData": {
+            "id": "urn:uuid:1773448302643",
+            "type": "Blockcert",
+            "issuer": "Innovate Inc.",
+            "issuanceDate": "2026-03-14T00:31:42.643Z",
+            "recipientName": "ayush",
+            "recipientWallet": "",
+            "taskTitle": "Fix Dashboard Bug",
+            "description": "Fix a UI alignment issue in the main dashboard that occurs on mobile devices.",
+            "verificationHash": "0x1d1f074d9cfe5"
+          }
+        }
+      ],
       "skills": [],
       "education": [],
       "walletAddress": "",
-      "profilePic": "https://api.dicebear.com/7.x/avataaars/svg?seed=a"
+      "profilePic": "https://api.dicebear.com/7.x/avataaars/svg?seed=ayush",
+      "resumeUrl": ""
     }
   ],
   "tasks": [
-    {
-      "title": "afsaf",
-      "description": "sfdfs",
-      "skills": [
-        "afsf"
-      ],
-      "reward": 100,
-      "employerId": "u2",
-      "company": "Innovate Inc.",
-      "id": "t-1773447254219",
-      "status": "Open",
-      "submissions": []
-    },
-    {
-      "title": "afaf",
-      "description": "sfdg",
-      "skills": [
-        "sfg"
-      ],
-      "reward": 200,
-      "employerId": "u2",
-      "company": "Innovate Inc.",
-      "id": "t-1773447128657",
-      "status": "Open",
-      "submissions": []
-    },
     {
       "id": "t1",
       "title": "Fix Dashboard Bug",
@@ -119,8 +113,18 @@
       ],
       "reward": 100,
       "rewardToken": "USDC",
-      "status": "Open",
-      "submissions": []
+      "status": "Completed",
+      "submissions": [
+        {
+          "studentId": "u-1773448169130",
+          "studentName": "ayush",
+          "content": "https://github.com/ayu5h-k/locking-system-keypad.git",
+          "submittedAt": "2026-03-14T00:31:14.436Z",
+          "status": "Pending"
+        }
+      ],
+      "applicantId": "u-1773448169130",
+      "assigneeId": "u-1773448169130"
     },
     {
       "id": "t2",

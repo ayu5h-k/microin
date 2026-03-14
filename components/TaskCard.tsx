@@ -16,15 +16,11 @@ const TaskCard = ({ task, user, onApply, onSubmitWork }: any) => {
   };
 
   return (
-    <div className="bg-[#1E293B] rounded-[2.5rem] border border-slate-700 p-8 flex flex-col justify-between shadow-2xl transition-all hover:scale-[1.02] hover:border-brand-primary/50 relative overflow-hidden group">
-      <div className="absolute -right-4 -top-4 w-24 h-24 bg-brand-primary/5 rounded-full blur-3xl group-hover:bg-brand-primary/10" />
-      
+    <div className="bg-[#1E293B] rounded-[2.5rem] border border-slate-700 p-8 flex flex-col justify-between shadow-2xl transition-all hover:border-brand-primary/50 group relative overflow-hidden">
       <div>
-        <div className="flex justify-between items-start mb-4">
-            <h3 className="text-xl font-black text-white leading-tight">{task.title}</h3>
-        </div>
+        <h3 className="text-xl font-black text-white leading-tight mb-1">{task.title}</h3>
         <p className="text-[10px] uppercase font-black text-brand-primary mb-6 tracking-widest">{task.company}</p>
-        <p className="text-sm text-slate-400 line-clamp-3 mb-8 leading-relaxed italic">"{task.description}"</p>
+        <p className="text-sm text-slate-400 line-clamp-2 mb-8 leading-relaxed italic">"{task.description}"</p>
       </div>
 
       <div className="pt-6 border-t border-slate-700/50">
@@ -38,14 +34,14 @@ const TaskCard = ({ task, user, onApply, onSubmitWork }: any) => {
         {isStudent && task.status === 'In Progress' && task.assigneeId === user?.id && (
            <div className="mt-2 p-6 bg-base-100/50 rounded-3xl border border-slate-700 shadow-inner">
              {!isConnected ? (
-               <div className="space-y-3">
-                 <p className="text-[9px] font-black text-brand-primary uppercase text-center tracking-widest">Connect Wallet to finish</p>
+               <div className="space-y-3 text-center">
+                 <p className="text-[9px] font-black text-brand-primary uppercase tracking-widest">Connect Wallet to Submit</p>
                  <div className="flex justify-center scale-75"><ConnectButton /></div>
                </div>
              ) : (
                <div className="space-y-4">
                  <input className="w-full bg-base-300 border border-slate-600 p-3 rounded-xl text-xs outline-none focus:border-brand-primary" placeholder="GitHub Work Link" value={link} onChange={e => setLink(e.target.value)} />
-                 <button onClick={() => link && onSubmitWork(task.id, link)} className="w-full bg-brand-primary text-white py-3 rounded-xl text-[10px] font-black uppercase tracking-[0.2em] shadow-lg">Submit Deliverables</button>
+                 <button onClick={() => link && onSubmitWork(task.id, link)} className="w-full bg-brand-primary text-white py-3 rounded-xl text-[10px] font-black uppercase tracking-widest shadow-lg">Submit Work</button>
                </div>
              )}
            </div>
