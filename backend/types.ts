@@ -2,7 +2,7 @@ export type UserRole = 'student' | 'employer' | 'admin';
 export interface Education { school: string; degree: string; year: string; }
 export interface Blockcert {
   id: string; issuer: string; issuanceDate: string; recipientName: string; recipientWallet: string;
-  taskTitle: string; verificationHash: string;
+  taskTitle: string; description: string; verificationHash: string;
 }
 export interface SkillNFT {
   id: string; taskTitle: string; imageUrl: string; issueDate: string; certificateData: Blockcert; 
