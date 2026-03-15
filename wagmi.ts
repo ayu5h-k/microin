@@ -1,10 +1,9 @@
 import { getDefaultConfig } from '@rainbow-me/rainbowkit';
-import { mainnet, sepolia, base } from 'wagmi/chains';
+import { hardhat, sepolia, mainnet } from 'wagmi/chains';
 
 export const config = getDefaultConfig({
-  appName: 'MICROIN Platform',
-  // This is a public demo ID. Replace with your own for production.
-  projectId: '04309ed1007e13d0cc903d4045f2d564', 
-  chains: [mainnet, sepolia, base],
-  ssr: false, 
+  appName: 'MICROIN',
+  projectId: '04309ed1007e13d0cc903d4045f2d564', // Use this public ID
+  chains: [hardhat, sepolia, mainnet], // ✅ hardhat MUST be first
+  ssr: false,
 });

@@ -7,180 +7,131 @@
       "role": "student",
       "name": "Alex Johnson",
       "skills": [
-        "React",
-        "Node.js",
-        "TypeScript",
-        "Solidity"
+        "React"
       ],
       "walletAddress": "",
-      "profilePic": "https://api.dicebear.com/7.x/avataaars/svg?seed=Alex",
-      "resumeUrl": "https://gateway.pinata.cloud/ipfs/QmExampleResumeHash123",
-      "education": [
-        {
-          "school": "Metropolitan Tech University",
-          "degree": "B.S. Computer Science",
-          "year": "2024"
-        }
-      ],
-      "portfolio": [
-        {
-          "id": "cert-seed-1",
-          "taskId": "t-pre-1",
-          "taskTitle": "Web3 Integration Study",
-          "imageUrl": "https://api.dicebear.com/7.x/identicon/svg?seed=t-pre-1",
-          "issueDate": "2024-01-15",
-          "certificateData": {
-            "id": "urn:uuid:seed-cert-001",
-            "type": "Blockcert",
-            "issuer": "ChainInnovate",
-            "issuanceDate": "2024-01-15T10:00:00Z",
-            "recipientName": "Alex Johnson",
-            "recipientWallet": "0x000...000",
-            "taskTitle": "Web3 Integration Study",
-            "description": "Deep dive into blockchain connectivity.",
-            "verificationHash": "0x7d9f...seed_anchor"
-          }
-        }
-      ]
-    },
-    {
-      "id": "u2",
-      "email": "hr@innovate.com",
-      "password": "password123",
-      "role": "employer",
-      "name": "Innovate Inc.",
-      "skills": [],
-      "walletAddress": "",
-      "education": [],
       "portfolio": [],
-      "profilePic": "https://api.dicebear.com/7.x/initials/svg?seed=II"
-    },
-    {
-      "id": "admin",
-      "email": "admin@microin.com",
-      "password": "password123",
-      "role": "admin",
-      "name": "System Admin",
-      "skills": [],
-      "walletAddress": "",
       "education": [],
-      "portfolio": [],
-      "profilePic": "https://api.dicebear.com/7.x/bottts/svg?seed=Admin"
+      "profilePic": "https://api.dicebear.com/7.x/avataaars/svg?seed=Alex"
     },
     {
-      "id": "u-1773448169130",
-      "email": "akle9end@gmail.com",
+      "id": "u-1773570615441",
+      "email": "hr@hi.com",
       "password": "hi",
-      "name": "ayush",
+      "name": "hr",
+      "role": "employer",
+      "portfolio": [],
+      "skills": [],
+      "education": [],
+      "walletAddress": "0x8626f6940E2eb28930eFb4CeF49B2d1F2C9C1199",
+      "profilePic": "https://api.dicebear.com/7.x/avataaars/svg?seed=hr"
+    },
+    {
+      "id": "u-1773570661102",
+      "email": "st@hi.com",
+      "password": "hi",
+      "name": "st",
       "role": "student",
       "portfolio": [
         {
-          "id": "cert-1773448302643",
-          "taskId": "t1",
-          "taskTitle": "Fix Dashboard Bug",
-          "imageUrl": "https://api.dicebear.com/7.x/identicon/svg?seed=t1",
-          "issueDate": "2026-03-14",
+          "id": "cert-1773571914435",
+          "taskTitle": "Frontend",
+          "imageUrl": "https://api.dicebear.com/7.x/identicon/svg?seed=t-1773571820949",
+          "issueDate": "2026-03-15",
           "certificateData": {
-            "id": "urn:uuid:1773448302643",
-            "type": "Blockcert",
-            "issuer": "Innovate Inc.",
-            "issuanceDate": "2026-03-14T00:31:42.643Z",
-            "recipientName": "ayush",
-            "recipientWallet": "",
-            "taskTitle": "Fix Dashboard Bug",
-            "description": "Fix a UI alignment issue in the main dashboard that occurs on mobile devices.",
-            "verificationHash": "0x1d1f074d9cfe5"
+            "id": "urn:uuid:1773571914435",
+            "issuer": "hr",
+            "issuanceDate": "2026-03-15T10:51:54.435Z",
+            "recipientName": "st",
+            "recipientWallet": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266",
+            "taskTitle": "Frontend",
+            "verificationHash": "0xe5d5a13ceb40dad149021a8806a267a3e34b9cd110334906ceded5d918d053ed"
+          }
+        },
+        {
+          "id": "cert-1773570731496",
+          "taskTitle": "sdgssd",
+          "imageUrl": "https://api.dicebear.com/7.x/identicon/svg?seed=t-1773570639640",
+          "issueDate": "2026-03-15",
+          "certificateData": {
+            "id": "urn:uuid:1773570731496",
+            "issuer": "hr",
+            "issuanceDate": "2026-03-15T10:32:11.496Z",
+            "recipientName": "st",
+            "recipientWallet": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266",
+            "taskTitle": "sdgssd",
+            "verificationHash": "0x00333af35f70bc9a0de8b76c327d8825bc73bf4c144bab2820e8c84a878bdb67"
           }
         }
       ],
       "skills": [],
       "education": [],
-      "walletAddress": "",
-      "profilePic": "https://api.dicebear.com/7.x/avataaars/svg?seed=ayush",
-      "resumeUrl": ""
+      "walletAddress": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266",
+      "profilePic": "https://api.dicebear.com/7.x/avataaars/svg?seed=st"
     }
   ],
   "tasks": [
     {
-      "id": "t1",
-      "title": "Fix Dashboard Bug",
-      "company": "Innovate Inc.",
-      "employerId": "u2",
-      "description": "Fix a UI alignment issue in the main dashboard that occurs on mobile devices.",
+      "title": "Frontend",
+      "description": "task\n",
       "skills": [
-        "CSS",
-        "React"
+        "css"
       ],
-      "reward": 100,
-      "rewardToken": "USDC",
+      "reward": 0.01,
+      "employerId": "u-1773570615441",
+      "company": "hr",
+      "id": "t-1773571820949",
       "status": "Completed",
+      "paymentStatus": "Released",
       "submissions": [
         {
-          "studentId": "u-1773448169130",
-          "studentName": "ayush",
+          "studentId": "u-1773570661102",
+          "studentName": "st",
           "content": "https://github.com/ayu5h-k/locking-system-keypad.git",
-          "submittedAt": "2026-03-14T00:31:14.436Z",
+          "submittedAt": "2026-03-15T10:51:36.366Z",
           "status": "Pending"
         }
       ],
-      "applicantId": "u-1773448169130",
-      "assigneeId": "u-1773448169130"
+      "applicantId": "u-1773570661102",
+      "assigneeId": "u-1773570661102"
     },
     {
-      "id": "t2",
-      "title": "Smart Contract Audit",
-      "company": "Innovate Inc.",
-      "employerId": "u2",
-      "description": "Review our ERC-20 token contract for potential reentrancy vulnerabilities.",
+      "title": "sdgssd",
+      "description": "edgw",
       "skills": [
-        "Solidity",
-        "Security"
+        "edsdf"
       ],
-      "reward": 200,
-      "rewardToken": "USDC",
-      "status": "Applied",
-      "applicantId": "u1",
-      "submissions": []
-    },
-    {
-      "id": "t3",
-      "title": "API Documentation",
-      "company": "Innovate Inc.",
-      "employerId": "u2",
-      "description": "Write Swagger documentation for our existing Node.js REST API.",
-      "skills": [
-        "Node.js",
-        "Swagger"
-      ],
-      "reward": 150,
-      "rewardToken": "USDC",
-      "status": "In Progress",
-      "assigneeId": "u1",
-      "submissions": []
-    },
-    {
-      "id": "t4",
-      "title": "Frontend Unit Tests",
-      "company": "Innovate Inc.",
-      "employerId": "u2",
-      "description": "Write Vitest cases for the login and registration components.",
-      "skills": [
-        "Vitest",
-        "React"
-      ],
-      "reward": 120,
-      "rewardToken": "USDC",
-      "status": "Submitted",
-      "assigneeId": "u1",
+      "reward": 0.01,
+      "employerId": "u-1773570615441",
+      "company": "hr",
+      "id": "t-1773570639640",
+      "status": "Completed",
+      "paymentStatus": "Released",
       "submissions": [
         {
-          "studentId": "u1",
-          "studentName": "Alex Johnson",
-          "content": "https://github.com/alex/microin-tests",
-          "submittedAt": "2024-03-20T10:00:00Z",
+          "studentId": "u-1773570661102",
+          "studentName": "st",
+          "content": "ads",
+          "submittedAt": "2026-03-15T10:31:55.943Z",
           "status": "Pending"
         }
-      ]
+      ],
+      "applicantId": "u-1773570661102",
+      "assigneeId": "u-1773570661102"
+    },
+    {
+      "title": "asfa",
+      "description": "dfa",
+      "skills": [
+        "efsf"
+      ],
+      "reward": 0.01,
+      "employerId": "u-1773570615441",
+      "company": "hr",
+      "id": "t-1773570621574",
+      "status": "Open",
+      "paymentStatus": "Unfunded",
+      "submissions": []
     }
   ]
 }

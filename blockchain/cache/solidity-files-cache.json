@@ -646,6 +646,42 @@
         "ISkillNFT",
         "TaskManager"
       ]
+    },
+    "C:\\Users\\legen\\OneDrive\\Desktop\\microinV4\\blockchain\\contracts\\MicroProtocol.sol": {
+      "lastModificationDate": 1773570452242,
+      "contentHash": "6490a18500489bbc06a174170b55f97d",
+      "sourceName": "contracts/MicroProtocol.sol",
+      "solcConfig": {
+        "version": "0.8.20",
+        "settings": {
+          "evmVersion": "paris",
+          "optimizer": {
+            "enabled": false,
+            "runs": 200
+          },
+          "outputSelection": {
+            "*": {
+              "*": [
+                "abi",
+                "evm.bytecode",
+                "evm.deployedBytecode",
+                "evm.methodIdentifiers",
+                "metadata"
+              ],
+              "": [
+                "ast"
+              ]
+            }
+          }
+        }
+      },
+      "imports": [],
+      "versionPragmas": [
+        "^0.8.20"
+      ],
+      "artifacts": [
+        "MicroProtocol"
+      ]
     }
   }
 }
